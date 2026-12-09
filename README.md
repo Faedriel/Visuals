@@ -4,26 +4,38 @@ Videos by Faedriel. The FAE LIVE videos are here as layers, so an editor can reb
 
 ## FAE LIVE, in layers
 
-FAE LIVE is Fae live coding a song over her own dancing body. Three videos are split into layers:
+FAE LIVE is Fae live coding a song over her own dancing body. Three videos are split into layers, each in its own folder:
 
-- **ghost handshake**, 60 s
-- **doll firmware**, 60 s
-- **comet segfault**, 46.5 s
-
-The files are in this repo's **Releases**, one release per video.
+- `fae-live/ghost-handshake`, 60 s
+- `fae-live/doll-firmware`, 60 s
+- `fae-live/comet-segfault`, 46.5 s
 
 Every layer is 1620x1080 at 30 fps and runs the full length of its video, so the layers line up frame for frame. Stack them in this order, bottom to top:
 
-| # | layer | what's in it | format |
-|---|---|---|---|
-| 1 | picture | her camera views and the window take, with all their effects, and the little windows that pop up on her | H.264 .mp4 |
-| 2 | veil | the dark gradient behind her code (it swaps sides when the code does) | QuickTime PNG .mov with alpha |
-| 3 | numbers | her body as data (skeleton, joint brackets with height and speed), the data panels, the console | QuickTime PNG .mov with alpha |
-| 4 | notes | the notes leaving the code to orbit her head, the kick rings, the scope along the bottom. Set this layer to **Screen** | QuickTime PNG .mov with alpha |
-| 5 | code | her editor: the code, its highlights and meters, the caret | QuickTime PNG .mov with alpha |
-| 6 | title | the song's title (first bar and a half) and the bar counter | QuickTime PNG .mov with alpha |
+| # | layer | what's in it |
+|---|---|---|
+| 1 | picture | her camera views and the window take, with all their effects, and the little windows that pop up on her |
+| 2 | veil | the dark gradient behind her code (it swaps sides when the code does) |
+| 3 | numbers | her body as data (skeleton, joint brackets with height and speed), the data panels, the console |
+| 4 | notes | the notes leaving the code to orbit her head, the kick rings, the scope along the bottom. Set this layer to **Screen** |
+| 5 | code | her editor: the code, its highlights and meters, the caret |
+| 6 | title | the song's title (first bar and a half) and the bar counter |
 
-Each release also has the song as a WAV and the finished video for reference.
+### How the files work
+
+GitHub takes files up to 100 MB, so everything here is H.264 .mp4.
+
+`_1_picture.mp4` is the picture. It has no transparency.
+
+Every other layer comes as a pair. `_fill.mp4` holds its colour and `_matte.mp4` its transparency as greyscale, where white shows and black is clear. Put the matte on the track above its fill and use it as a luma track matte (Premiere: Track Matte Key, Composite Using set to Matte Luma; After Effects: Track Matte set to Luma). To turn a pair back into one file with real transparency:
+
+```
+ffmpeg -i doll_firmware_5_code_fill.mp4 -i doll_firmware_5_code_matte.mp4 -filter_complex "[1:v]format=gray[a];[0:v][a]alphamerge" -c:v prores_ks -profile:v 4444 -pix_fmt yuva444p10le doll_firmware_5_code.mov
+```
+
+The doll-firmware and comet-segfault folders also hold `_song.wav`, the song, and `_finished.mp4`, the finished video for reference.
+
+Lossless versions of every layer with real transparency (QuickTime PNG .mov) are over a gigabyte per video, too big for GitHub.
 
 Good to know:
 
@@ -35,12 +47,6 @@ Good to know:
   format=gbrp,split=2[o][b];[b]curves=all='0/0 0.6/0 1/1',gblur=sigma=16[bl];[o][bl]blend=all_mode=screen:all_opacity=0.42,rgbashift=rh=-1:bh=1,noise=alls=5:allf=t,vignette=angle=PI/5.5,format=yuv420p
   ```
 
-- QuickTime PNG keeps the alpha lossless and opens in Premiere, After Effects, Resolve and Final Cut. If an app won't take it, convert a layer to ProRes 4444:
-
-  ```
-  ffmpeg -i ghost_handshake_5_code.mov -c:v prores_ks -profile:v 4444 -pix_fmt yuva444p10le ghost_handshake_5_code_prores.mov
-  ```
-
 ## KORE DUEL
 
-KORE DUEL (Miku-Maxxing) is in the `kore-duel` release.
+`kore-duel/KORE DUEL (Miku-Maxxing).mp4` is a 1080p copy. The 4K original (959 MB) is too big for GitHub.
